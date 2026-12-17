@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>구구단 탐험대 · 관리자</title>
+<style>
+:root{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#203247;background:#f5f7fb;--blue:#3659d8;--muted:#68798b;--border:#e1e6ef;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9eaeff;outline-offset:2px}
+.shell{width:min(100% - 40px,1180px);margin:auto;padding:24px 0 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900;letter-spacing:-.04em}.mark{display:grid;place-content:center;background:var(--blue);color:white;width:38px;height:38px;border-radius:12px;font-size:28px;box-shadow:0 4px 0 #263fa9}
+.back{font-size:14px;font-weight:750;color:var(--blue);text-decoration:none}.back:hover{text-decoration:underline}.panel{background:white;border:1px solid var(--border);border-radius:20px;box-shadow:0 4px 15px #25345608;padding:24px 28px}
+.login-card{max-width:440px;margin:65px auto;text-align:center;padding:32px}.shield{width:64px;height:64px;border-radius:20px;background:#e9edff;color:var(--blue);display:grid;place-items:center;margin:0 auto 18px;font-size:27px}.login-card h1{font-size:28px;letter-spacing:-.04em;margin:0 0 8px}.login-card p{color:var(--muted);font-size:14px;margin:0 0 20px}.google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;border-radius:12px;background:white;border:1px solid #ccd5e2;font-weight:800;color:#233449;min-height:54px}.google:hover:not(:disabled){background:#f7f8fb}.google svg{width:21px;height:21px}.status{min-height:20px;margin:14px 0 0!important;color:#566982!important;font-size:13px!important}.status.error{color:#ac3434!important;font-weight:650}
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:20px}.title-row h1{margin:0;font-size:31px;letter-spacing:-.045em}.eyebrow{color:var(--muted);font-size:13px;margin:4px 0 0}.account{text-align:right;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.account strong{display:block;color:#203247;margin-bottom:6px}
+.action{background:white;border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-weight:750;color:#34445b;min-height:40px}.action:hover:not(:disabled){background:#eef2ff}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.metric{padding:16px 20px;background:white;border:1px solid var(--border);border-radius:16px}.metric .label{font-size:13px;color:var(--muted);font-weight:650}.metric strong{display:block;margin:7px 0 0;font-size:30px;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}.metric:first-child strong{color:var(--blue)}
+.toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.toolbar h2{margin:0;font-size:20px;letter-spacing:-.035em}.filters{display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap}.filter label{display:block;font-weight:700;font-size:12px;color:var(--muted);margin-bottom:4px}.filter input{height:40px;border:1px solid var(--border);border-radius:9px;padding:8px 11px;min-width:0;color:#203247;background:#fafbfd}.filter input[type="search"]{width:164px}.filter input[type="date"]{width:150px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}th{color:var(--muted);font-size:12px;font-weight:750;padding:12px 10px;background:#f3f6fa}td{border-bottom:1px solid var(--border);font-size:14px;padding:14px 10px}td.name{font-weight:850;white-space:normal;min-width:80px;max-width:160px;overflow-wrap:anywhere}.score{font-weight:850;display:inline-block;padding:5px 12px;border-radius:9px;background:#edf1ff;color:#3659d8}.score.high{background:#e8f7ef;color:#16825a}.details{padding:11px;background:#f8fafc;border-radius:10px}.details summary{font-weight:800;font-size:13px;color:var(--blue);cursor:pointer}.details ul{margin:9px 0 0;padding-left:18px;white-space:normal;min-width:145px;font-size:13px;line-height:1.7;color:#34445b}.detail-note{color:#68798b;font-size:12px}
+.table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:var(--muted);font-size:13px}.zero{text-align:center;color:var(--muted);padding:40px 12px;white-space:normal}.warn{margin-top:14px;color:#a73d3d;font-size:13px;font-weight:700}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+@media(max-width:700px){.shell{width:min(100% - 24px,1180px);padding-top:16px}header{margin-bottom:20px}.brand{font-size:17px;gap:8px}.mark{width:32px;height:32px;font-size:24px}.back{font-size:12px}.panel{padding:20px 14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:15px}.metric strong{font-size:25px}.title-row{align-items:flex-start}.title-row h1{font-size:24px}.account{max-width:48%}.filter input[type="search"]{width:136px}.filter input[type="date"]{width:138px}.login-card{margin-top:34px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div class="brand"><span class="mark" aria-hidden="true">×</span> 구구단 탐험대</div><a class="back" href="index.html">학생용 테스트로 돌아가기</a></header>
+<section class="panel login-card" id="loginPanel">
+  <div class="shield" aria-hidden="true">🔒</div>
+  <h1>관리자 로그인</h1>
+  <p>등록된 선생님 Google 계정으로만 응시 기록을 확인할 수 있습니다.</p>
+  <button type="button" class="google" id="loginButton" disabled>
+    <svg aria-hidden="true" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.9h11c-.5 2.5-1.9 4.7-4.1 6.1v5.1h6.7c3.9-3.6 6-8.9 6-15z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-4.9l-6.7-5.1c-1.8 1.2-4.1 1.9-6.7 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.3C9.3 39.7 16.1 44 24 44z"/><path fill="#FBBC05" d="M12.8 27.7c-.4-1.2-.6-2.4-.6-3.7s.2-2.5.6-3.7V15H5.9C4.5 17.7 4 20.8 4 24s.5 6.3 1.9 9z"/><path fill="#EA4335" d="M24 12.1c2.9 0 5.5 1 7.6 3l5.9-5.9C34 5.9 29.4 4 24 4 16.1 4 9.3 8.3 5.9 15l6.9 5.3c1.6-4.7 6-8.2 11.2-8.2z"/></svg>
+    Google 계정으로 로그인
+  </button>
+  <p class="status" id="loginStatus" aria-live="polite">인증 연결을 확인하고 있습니다…</p>
+</section>
+<section id="dashboard" hidden>
+  <div class="title-row">
+    <div><h1>응시 결과 대시보드</h1><p class="eyebrow">완료된 구구단 테스트 성적</p></div>
+    <div class="account"><strong id="account"></strong><button class="action" id="logout" type="button">로그아웃</button></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><span class="label">응시 횟수</span><strong id="attempts">—</strong></div>
+    <div class="metric"><span class="label">응시 이름 수</span><strong id="students">—</strong></div>
+    <div class="metric"><span class="label">평균 점수</span><strong id="average">—</strong></div>
+    <div class="metric"><span class="label">평균 소요 시간</span><strong id="averageTime">—</strong></div>
+  </div>
+  <div class="panel">
+    <div class="toolbar">
+      <h2>학생별 응시 기록</h2>
+      <div class="filters">
+        <div class="filter"><label for="nameFilter">이름 검색</label><input type="search" id="nameFilter" placeholder="학생 이름"></div>
+        <div class="filter"><label for="dateFilter">응시 날짜</label><input type="date" id="dateFilter"></div>
+        <button type="button" class="action" id="resetFilter">초기화</button>
+        <button type="button" class="action" id="refresh">새로고침</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">학생 이름</th><th scope="col">응시 일시</th><th scope="col">출제 범위</th><th scope="col">점수</th><th scope="col">정답 수</th><th scope="col">소요 시간</th><th scope="col">오답 내역</th></tr></thead>
+        <tbody id="records"></tbody>
+      </table>
+    </div>
+    <div class="table-foot"><span id="recordStatus" role="status"></span><button type="button" id="loadMore" class="action" hidden>100건 더 보기</button></div>
+    <div id="dashboardError" class="warn" role="alert" hidden></div>
+  </div>
+  <p class="footer">표의 통계와 검색은 현재 불러온 응시 기록을 기준으로 합니다. 동명이인은 같은 이름으로 집계됩니다.</p>
+</section>
+</main>
+<script src="firebase-config.js"></script>
+<script src="firebase-client.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

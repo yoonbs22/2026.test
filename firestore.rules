@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // private_config/admin 문서의 email 필드는 Firebase Console에서만 등록합니다.
+    // 이 문서는 어떤 웹 클라이언트도 읽거나 변경할 수 없습니다.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/private_config/admin)
+        && request.auth.token.email == get(/databases/$(database)/documents/private_config/admin).data.email;
+    }
+    function validWrong(q) {
+      return q is map && q.keys().hasOnly(['a','b','value'])
+        && q.a in [2,3,4,5,6,7,8,9] && q.b in [1,2,3,4,5,6,7,8,9]
+        && (q.value == null || (q.value is int && q.value >= 0 && q.value <= 999 && q.value != q.a * q.b));
+    }
+    function wrongAt(items, i) {
+      return items.size() <= i || validWrong(items[i]);
+    }
+    function validWrongList(items) {
+      return items is list && items.size() <= 30
+        && wrongAt(items, 0)
+        && wrongAt(items, 1)
+        && wrongAt(items, 2)
+        && wrongAt(items, 3)
+        && wrongAt(items, 4)
+        && wrongAt(items, 5)
+        && wrongAt(items, 6)
+        && wrongAt(items, 7)
+        && wrongAt(items, 8)
+        && wrongAt(items, 9)
+        && wrongAt(items, 10)
+        && wrongAt(items, 11)
+        && wrongAt(items, 12)
+        && wrongAt(items, 13)
+        && wrongAt(items, 14)
+        && wrongAt(items, 15)
+        && wrongAt(items, 16)
+        && wrongAt(items, 17)
+        && wrongAt(items, 18)
+        && wrongAt(items, 19)
+        && wrongAt(items, 20)
+        && wrongAt(items, 21)
+        && wrongAt(items, 22)
+        && wrongAt(items, 23)
+        && wrongAt(items, 24)
+        && wrongAt(items, 25)
+        && wrongAt(items, 26)
+        && wrongAt(items, 27)
+        && wrongAt(items, 28)
+        && wrongAt(items, 29);
+    }
+    function validSubmission(id) {
+      let d = request.resource.data;
+      let fields = ['studentName','studentUid','selectedDans','questionCount','correctCount','elapsedSeconds','wrongAnswers','submittedAt'];
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && id.matches('^[a-f0-9]{32}$')
+        && d.keys().hasAll(fields) && d.keys().hasOnly(fields)
+        && d.studentUid == request.auth.uid
+        && d.studentName is string && d.studentName.size() > 0 && d.studentName.size() <= 30
+        && d.selectedDans is list && d.selectedDans.size() >= 1 && d.selectedDans.size() <= 8
+        && d.selectedDans.hasOnly([2,3,4,5,6,7,8,9])
+        && d.selectedDans.toSet().size() == d.selectedDans.size()
+        && d.questionCount is int && d.questionCount in [10,20,30]
+        && d.correctCount is int && d.correctCount >= 0 && d.correctCount <= d.questionCount
+        && d.elapsedSeconds is int && d.elapsedSeconds >= 0 && d.elapsedSeconds <= 604800
+        && validWrongList(d.wrongAnswers) && d.wrongAnswers.size() == d.questionCount - d.correctCount
+        && d.submittedAt == request.time;
+    }
+    match /private_config/{document} {
+      allow read, write: if false;
+    }
+    match /submissions/{id} {
+      allow create: if validSubmission(id);
+      allow get: if isAdmin();
+      allow list: if isAdmin() && request.query.limit <= 100;
+      allow update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

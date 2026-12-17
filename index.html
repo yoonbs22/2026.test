@@ -89,11 +89,16 @@ small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top
 footer{text-align:center;margin-top:24px;color:var(--muted);font-size:12px}
 @media(max-width:590px){.shell{width:min(100% - 24px,840px);padding:18px 0 30px}header{margin-bottom:17px}.brand{font-size:19px}.brand-mark{width:36px;height:36px;font-size:25px}.eyeline{display:none}.hero{padding:22px 18px;gap:10px}.hero-art{min-width:auto;grid-template-columns:repeat(2,36px);gap:5px}.hero-art span{height:36px;font-size:20px;border-radius:9px}.hero p{font-size:13px}.panel{padding:20px 16px}.settings-row{grid-template-columns:1fr;gap:0}fieldset{margin-bottom:18px}.question-panel{padding:20px 16px}.equation{margin:8px 0 18px}.result-hero{padding:22px 16px}.quiz-top{margin-bottom:12px}.progress-line{margin-bottom:16px}.result-actions{grid-template-columns:1fr}.choice{min-height:48px}.result-actions .primary{order:-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.admin-link{display:inline-flex;align-items:center;gap:6px;color:#526282;text-decoration:none;font-size:13px;font-weight:750;padding:8px 11px;border:1px solid var(--border);border-radius:10px;background:white;white-space:nowrap}
+.admin-link:hover{color:var(--blue);border-color:var(--blue)}
+.name-field{margin-bottom:22px}.name-field label{display:block;font-weight:850;font-size:16px;margin-bottom:9px}.name-field input{width:100%;border:1px solid #cfd8e5;border-radius:12px;padding:13px 14px;font-size:16px;background:#fafbfe;color:var(--navy)}
+.name-field input[aria-invalid="true"]{border-color:var(--red)}.notice{font-size:13px;color:#526282;margin:8px 0 0;line-height:1.55}.notice.error{color:var(--red);font-weight:750}
+.save-box{background:#f4f7ff;padding:13px 12px;border-radius:12px;margin-top:17px;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:13px;color:#425779}.save-box.success{background:#edf9f2;color:var(--green)}.save-box.error{background:#fff2f2;color:var(--red)}.save-box button{white-space:nowrap}
 </style>
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><span class="brand-mark" aria-hidden="true">×</span> 구구단 탐험대</div><span class="eyeline">매일 조금씩, 자신 있게!</span></header>
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">×</span> 구구단 탐험대</div><a class="admin-link" href="admin.html">관리자 ↗</a></header>
 
 <section id="setup">
   <div class="hero">
@@ -101,6 +106,11 @@ footer{text-align:center;margin-top:24px;color:var(--muted);font-size:12px}
     <div class="hero-art" aria-hidden="true"><span>7</span><span>×</span><span>8</span><span>56</span></div>
   </div>
   <div class="panel">
+    <div class="name-field" id="nameField" hidden>
+      <label for="studentName">학생 이름</label>
+      <input id="studentName" type="text" maxlength="30" placeholder="이름을 입력하세요" autocomplete="off" aria-describedby="nameNotice">
+      <p id="nameNotice" class="notice">테스트를 완료하면 이름과 응시 결과가 선생님께 저장됩니다.</p>
+    </div>
     <fieldset>
       <legend>어떤 단에 도전할까요?</legend>
       <div class="dan-tools"><button type="button" id="all" class="textbutton">모두 선택</button><button type="button" id="clear" class="textbutton">선택 해제</button></div>
@@ -112,6 +122,7 @@ footer{text-align:center;margin-top:24px;color:var(--muted);font-size:12px}
     </div>
     <button type="button" class="primary" id="start">도전 시작 →</button>
     <p class="setup-note" id="selection" aria-live="polite"></p>
+    <p class="notice" id="onlineNotice" aria-live="polite"></p>
   </div>
 </section>
 
@@ -139,6 +150,7 @@ footer{text-align:center;margin-top:24px;color:var(--muted);font-size:12px}
     <h1 id="resultTitle">도전 완료!</h1>
     <p id="resultMessage"></p>
     <div class="stats"><div class="stat"><b id="correctCount">0</b>맞힌 문제</div><div class="stat"><b id="wrongCount">0</b>틀린 문제</div><div class="stat"><b id="resultTime">00:00</b>걸린 시간</div></div>
+    <div class="save-box" id="saveBox" hidden role="status"><span id="saveMessage"></span><button type="button" class="textbutton" id="saveRetry" hidden>다시 저장</button></div>
     <div class="result-actions"><button type="button" class="secondary" id="home">처음으로</button><button type="button" class="primary" id="retry">오답 다시 풀기</button></div>
   </div>
   <div class="panel">
@@ -148,10 +160,14 @@ footer{text-align:center;margin-top:24px;color:var(--muted);font-size:12px}
 </section>
 <footer>구구단 탐험대 · 2단부터 9단까지</footer>
 </main>
+<script src="firebase-config.js"></script>
+<script src="firebase-client.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const state = { selected: new Set([2,3,4,5,6,7,8,9]), count:10, mode:"test", questions:[], answers:[], index:0, locked:false, active:false, startTime:0, elapsed:0, timer:null, wrong:[], showAll:false, sessionMode:"test" };
+const onlineData = window.GugudanData;
+const onlineConfigured = Boolean(onlineData && onlineData.configured);
+const state = { studentName:"", attemptId:null, currentSave:null, selected: new Set([2,3,4,5,6,7,8,9]), count:10, mode:"test", questions:[], answers:[], index:0, locked:false, active:false, startTime:0, elapsed:0, timer:null, wrong:[], showAll:false, sessionMode:"test" };
 const shuffle = array => {
   for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [array[i],array[j]]=[array[j],array[i]];}
   return array;
@@ -179,6 +195,11 @@ function updateSetup(){
   document.querySelectorAll("[data-count]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.count)===state.count)));
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode)));
   $("start").disabled=!state.selected.size;
+  const requiresName = onlineConfigured && state.mode === "test";
+  $("nameField").hidden = !requiresName;
+  $("onlineNotice").textContent = !onlineConfigured
+    ? "온라인 기록 저장이 아직 설정되지 않았습니다. 이번 결과는 이 화면에서만 확인할 수 있습니다."
+    : state.mode === "practice" ? "연습 및 오답 다시 풀기는 성적에 저장되지 않습니다." : "";
   const selected=[...state.selected].sort((a,b)=>a-b);
   $("selection").textContent=!selected.length?"한 개 이상의 단을 선택해 주세요.":(selected.length===8?"2~9단 전체":selected.map(d=>d+"단").join(", "))+" · "+state.count+"문제";
 }
@@ -190,10 +211,13 @@ function screen(id){["setup","quiz","results"].forEach(k=>$(k).hidden=k!==id);wi
 const formatTime = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 function tick(){state.elapsed=Math.max(0,Math.floor((Date.now()-state.startTime)/1000));$("clock").textContent=formatTime(state.elapsed);}
 function stopTimer(){clearInterval(state.timer);state.timer=null;}
-function begin(questions,mode){
+function randomAttemptId(){
+  return Array.from(window.crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join("");
+}
+function begin(questions,mode,studentName=""){
   if(!questions.length)return;
   stopTimer();
-  Object.assign(state,{questions:[...questions],answers:[],index:0,locked:false,active:true,startTime:Date.now(),elapsed:0,sessionMode:mode});
+  Object.assign(state,{questions:[...questions],answers:[],index:0,locked:false,active:true,startTime:Date.now(),elapsed:0,sessionMode:mode,studentName,attemptId:onlineConfigured&&mode==="test"?randomAttemptId():null,currentSave:null});
   $("modeLabel").textContent=mode==="practice"?"연습":"테스트";
   screen("quiz");tick();state.timer=setInterval(tick,250);showQuestion();
 }
@@ -238,8 +262,24 @@ for(const key of ["1","2","3","4","5","6","7","8","9","지우기","0","←"]){
   b.onclick=()=>{if(state.locked)return;const input=$("answer");if(key==="지우기")input.value="";else if(key==="←")input.value=input.value.slice(0,-1);else if(input.value.length<3)input.value+=key;focusAnswer();};
   $("keypad").append(b);
 }
-$("start").onclick=()=>begin(makeQuestions([...state.selected],state.count),state.mode);
-$("quit").onclick=()=>{if(!confirm("지금 그만두면 이번 풀이 기록이 사라져요. 처음으로 돌아갈까요?"))return;stopTimer();state.active=false;screen("setup");};
+function startSelected(){
+  const name=$("studentName").value.trim();
+  if(onlineConfigured && state.mode==="test" && !name){
+    screen("setup");
+    $("studentName").setAttribute("aria-invalid","true");
+    $("nameNotice").textContent="테스트를 시작하려면 학생 이름을 입력해 주세요.";
+    $("nameNotice").className="notice error";
+    $("studentName").focus();return;
+  }
+  begin(makeQuestions([...state.selected],state.count),state.mode,name);
+}
+$("studentName").addEventListener("input",()=>{
+  $("studentName").removeAttribute("aria-invalid");
+  $("nameNotice").className="notice";
+  $("nameNotice").textContent="테스트를 완료하면 이름과 응시 결과가 선생님께 저장됩니다.";
+});
+$("start").onclick=startSelected;
+$("quit").onclick=()=>{if(!confirm("지금 그만두면 이번 풀이 기록이 사라져요. 처음으로 돌아갈까요?"))return;stopTimer();state.active=false;$("studentName").value="";screen("setup");};
 function finish(){
   tick();stopTimer();state.active=false;
   const total=state.answers.length, correct=state.answers.filter(a=>a.correct).length, score=Math.round(correct/total*100);
@@ -250,7 +290,48 @@ function finish(){
   $("resultMessage").textContent=score===100?"모든 문제를 맞혔어요. 다른 단에도 도전해 보세요.":"틀린 문제를 다시 풀면서 실력을 키워 봐요.";
   $("retry").textContent=state.wrong.length?"오답 다시 풀기 ("+state.wrong.length+")":"한 번 더 도전";
   renderReview();screen("results");
+  $("saveBox").hidden=true;$("saveRetry").hidden=true;
+  if(state.sessionMode==="test" && onlineConfigured && state.attemptId){
+    const attempt={id:state.attemptId,status:"ready",data:{
+      studentName:state.studentName,selectedDans:[...state.selected].sort((a,b)=>a-b),
+      questionCount:total,correctCount:correct,elapsedSeconds:state.elapsed,
+      wrongAnswers:state.wrong.map(({a,b,value})=>({a,b,value}))
+    }};
+    state.currentSave=attempt;saveAttempt(attempt);
+  }else if(state.sessionMode==="test"){
+    showSave("온라인 연결 설정 전 · 결과가 저장되지 않았습니다.","",false);
+  }
 }
+function showSave(message,style="",retry=false){
+  $("saveBox").hidden=false;$("saveBox").className="save-box"+(style?" "+style:"");
+  $("saveMessage").textContent=message;$("saveRetry").hidden=!retry;
+}
+async function saveAttempt(attempt){
+  if(!attempt || attempt.status==="saving" || attempt.status==="saved")return;
+  attempt.status="saving";
+  showSave("응시 기록을 선생님께 전송 중입니다…");
+  const slow=setTimeout(()=>{
+    if(state.currentSave===attempt && attempt.status==="saving")
+      showSave("전송 확인 중입니다. 인터넷 연결을 확인하고 결과 화면을 유지해 주세요.");
+  },12000);
+  try{
+    await onlineData.submit(attempt.id,attempt.data);
+    attempt.status="saved";
+    if(state.currentSave===attempt)showSave("응시 기록이 선생님께 저장되었습니다.","success");
+  }catch(error){
+    attempt.status="failed";
+    if(state.currentSave===attempt)showSave("기록을 저장하지 못했어요. 연결 또는 관리자 설정을 확인하고 다시 시도해 주세요.","error",true);
+  }finally{clearTimeout(slow);}
+}
+$("saveRetry").onclick=()=>saveAttempt(state.currentSave);
+function leavingResult(){
+  const a=state.currentSave;
+  return !a || a.status==="saved" || confirm("기록 저장이 아직 확인되지 않았습니다. 지금 이동하시겠어요?");
+}
+window.addEventListener("beforeunload",e=>{
+  const a=state.currentSave;
+  if(a && a.status!=="saved"){e.preventDefault();e.returnValue="";}
+});
 function renderReview(){
   $("reviewTitle").textContent=state.showAll?"전체 문제 확인":"오답 확인";
   $("toggleReview").textContent=state.showAll?"오답만 보기":"전체 보기";
@@ -260,8 +341,8 @@ function renderReview(){
   $("review").innerHTML='<table class="review-table"><thead><tr><th scope="col">문제</th><th scope="col">내 답</th><th scope="col">정답</th><th scope="col">결과</th></tr></thead><tbody>'+rows.map(q=>'<tr><td>'+q.a+' × '+q.b+'</td><td>'+(q.value===null?"미응답":q.value)+'</td><td>'+q.a*q.b+'</td><td class="'+(q.correct?"correct-answer":"wrong-answer")+'">'+(q.correct?"정답":"오답")+'</td></tr>').join("")+'</tbody></table>';
 }
 $("toggleReview").onclick=()=>{state.showAll=!state.showAll;renderReview();};
-$("home").onclick=()=>screen("setup");
-$("retry").onclick=()=>{if(state.wrong.length)begin(shuffle(state.wrong.map(({a,b})=>({a,b}))),"practice");else begin(makeQuestions([...state.selected],state.count),state.mode);};
+$("home").onclick=()=>{if(!leavingResult())return;state.currentSave=null;state.studentName="";$("studentName").value="";updateSetup();screen("setup");};
+$("retry").onclick=()=>{if(!leavingResult())return;if(state.wrong.length)begin(shuffle(state.wrong.map(({a,b})=>({a,b}))),"practice");else startSelected();};
 updateSetup();
 </script>
 </body>
